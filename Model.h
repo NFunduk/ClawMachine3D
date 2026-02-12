@@ -38,17 +38,13 @@ struct Mesh {
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
         glEnableVertexAttribArray(0);
 
-        // Color
-        glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
+        // Normal
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Normal));
         glEnableVertexAttribArray(1);
-
+        
         // TexCoords
         glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoords));
         glEnableVertexAttribArray(2);
-
-        // Normal 
-        glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Normal));
-        glEnableVertexAttribArray(3);
 
         glBindVertexArray(0);
     }
@@ -58,6 +54,8 @@ struct Mesh {
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, textureID);
             glUniform1i(glGetUniformLocation(shader, "useTex"), true);
+        
+            glUniform4f(glGetUniformLocation(shader, "uColor"), 1.0f, 1.0f, 1.0f, 1.0f);
         }
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
@@ -89,8 +87,7 @@ private:
     void loadModel(const std::string& path) {
         Assimp::Importer importer;
 
-        const aiScene* scene = importer.ReadFile(path,
-            aiProcess_Triangulate | aiProcess_FlipUVs);  
+        const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate );  
 
         if (!scene) {
             std::cout << "[ERROR] ASSIMP: scene je NULL!" << std::endl;
@@ -108,6 +105,7 @@ private:
             std::cout << "[ERROR] ASSIMP: RootNode je NULL!" << std::endl;
             return;
         }
+
 
         std::cout << "[OK] Model uspesno parsiran!" << std::endl;
         std::cout << "     Mesheva: " << scene->mNumMeshes << std::endl;
@@ -134,6 +132,7 @@ private:
 
     Mesh processMesh(aiMesh* mesh, const aiScene* scene) {
         Mesh myMesh;
+
 
         for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
             Vertex vertex;
